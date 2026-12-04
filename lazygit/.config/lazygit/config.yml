@@ -21,7 +21,7 @@ gui:
     unstagedChangesColor: [red]
 
 os:
-  editCommand: 'nvim'
+  editPreset: 'nvim-remote'
 
 git:
   overrideGpg: true
