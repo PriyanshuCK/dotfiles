@@ -18,7 +18,15 @@ eval "$(zoxide init zsh --cmd cd)"
 
 # ── SHELL ALIASES ─────────────────────────────────────────────
 alias ls="eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions"
-alias lg='lazygit'
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
+lg() {
+  [ -n "$TMUX" ] || { lazygit "$@"; return; }
+  tmux set -p -t "$TMUX_PANE" 'pane-colours[3]' '#bf956a'
+  lazygit "$@"
+  local rc=$?
+  tmux set -pu -t "$TMUX_PANE" 'pane-colours[3]'
+  return $rc
+}
 
 # Short forms for the coding agents. Shared, because the *short* name is true
 # everywhere even though what it resolves to is not: `claude` is a native
