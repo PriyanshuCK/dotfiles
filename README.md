@@ -147,7 +147,8 @@ at the top of `zed-onedark.lua`; rerun it after changing the palette. delta
 cannot load a theme file, only bat's compiled cache, so every machine needs
 `bat` at the version delta was built with (0.26.1 for delta 0.23, from delta's
 `Cargo.lock`) and, after `stow bat` or any regeneration, `bat cache --build`.
-Without that cache delta errors on the unknown theme. Highlighting matches nvim
+Without that cache delta prints a `[bat warning]` above every diff and falls
+back to its default theme. Highlighting matches nvim
 where nvim has a tree-sitter parser (JS/JSX, TS/TSX, JSON, YAML, markdown, and
 C# and CSS, which `nvim/.config/nvim/lua/plugins/treesitter.lua` adds to
 LazyVim's list). Known misses: imported names in plain JS, and C# member access
