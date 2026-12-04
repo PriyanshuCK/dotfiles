@@ -115,7 +115,15 @@ win() {
     ' $cfg > $cfg.new && mv $cfg.new $cfg && chmod 600 $cfg || return 1
     print -r -- "winbox -> $new (saved to ~/.ssh/config)"
   fi
-  ssh -t winbox "tmux new -A -s main"
+  # LANG and -u are both about the same thing: UTF-8. sshd on the box has no
+  # AcceptEnv, so the LANG/LC_* this Mac sends are dropped and the session
+  # lands in POSIX. tmux then decides the *client* cannot do UTF-8 and draws
+  # every non-ASCII cell as "_" — every Nerd Font icon, every box-drawing
+  # line. -u tells the client it can regardless, and LANG gives anything the
+  # client starts (a tmux server, if none is running yet) a sane locale.
+  # Forwarding this Mac's own locale would not help: it is en_IN.UTF-8, which
+  # that Arch box does not have generated.
+  ssh -t winbox "LANG=en_US.UTF-8 tmux -u new -A -s main"
 }
 
 # ── MACHINE-LOCAL ─────────────────────────────────────────────
