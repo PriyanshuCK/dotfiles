@@ -79,6 +79,7 @@ cpr() {
 # which this repo does not carry.
 alias lifeos='mosh lifeos -- tmux new -A -s lifeos'
 alias os=lifeos
+alias oss='ssh lifeos -t tmux new -A -s lifeos'
 
 # ── MACHINE-LOCAL ─────────────────────────────────────────────
 # Sourced last so a machine can override anything above it. Absent on a box
