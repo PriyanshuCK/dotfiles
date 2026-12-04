@@ -16,7 +16,17 @@ vim.keymap.set("n", "<leader>r", function()
   -- swept, so a binary left there would live forever.
   local bin = (os.getenv("TMPDIR") or "/tmp"):gsub("/$", "") .. "/cpr-" .. vim.fn.expand("%:t:r")
 
-  local cxx = vim.fn.executable("g++-16") == 1 and "g++-16" or "g++"
+  -- Same probe order as `cpr`, so the two agree on every box: newest real
+  -- GCC wins, and plain g++ is only the last resort. On macOS that last
+  -- resort is Apple clang, which has no <bits/stdc++.h> -- the compile error
+  -- is the intended signal that this machine is missing a GCC.
+  local cxx = "g++"
+  for _, candidate in ipairs({ "g++-16", "g++-15", "g++-14" }) do
+    if vim.fn.executable(candidate) == 1 then
+      cxx = candidate
+      break
+    end
+  end
 
   local run = vim.fn.shellescape(bin)
   local input = dir .. "/input.txt"
