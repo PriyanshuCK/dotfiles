@@ -1,0 +1,17 @@
+#!/bin/sh
+case $1 in
+  on) want=small ;;
+  off) want=normal ;;
+  *)
+    if [ "$(tmux display -p '#{pane_current_command}')" = lazygit ]; then
+      want=small
+    else
+      want=normal
+    fi
+    ;;
+esac
+[ "$(tmux show -gqv @lg_font)" = "$want" ] && exit 0
+tmux set -g @lg_font "$want"
+if [ "$want" = small ]; then keys='^0^-^-'; else keys='^0'; fi
+cd /mnt/c || exit 0
+exec /mnt/c/Windows/System32/wscript.exe "$(wslpath -w "$HOME/.local/share/tmux-lg-zoom/sendkeys.vbs")" "$keys"

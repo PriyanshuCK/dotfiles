@@ -22,8 +22,10 @@ export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 lg() {
   [ -n "$TMUX" ] || { lazygit "$@"; return; }
   tmux set -p -t "$TMUX_PANE" 'pane-colours[3]' '#bf956a'
+  [ -x ~/.local/bin/tmux-lg-zoom ] && ~/.local/bin/tmux-lg-zoom on &!
   lazygit "$@"
   local rc=$?
+  [ -x ~/.local/bin/tmux-lg-zoom ] && ~/.local/bin/tmux-lg-zoom off &!
   tmux set -pu -t "$TMUX_PANE" 'pane-colours[3]'
   return $rc
 }
