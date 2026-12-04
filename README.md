@@ -19,7 +19,7 @@ defaults for months. Let stow generate them.
 
 | Package             | Machine   | Links to                                             |
 | ------------------- | --------- | ---------------------------------------------------- |
-| `zsh`               | all       | `~/.zshrc`                                            |
+| `zsh`               | all       | `~/.zshrc`, `~/.zshenv`                               |
 | `tmux`              | all       | `~/.tmux.conf`                                        |
 | `starship`          | all       | `~/.config/starship.toml`                             |
 | `bin`               | all       | `~/.local/bin/tmux-{sessionizer,git-branch}`          |
@@ -48,6 +48,15 @@ packages.
 `~/.config/zsh/local.zsh` last, which comes from the `local-*` package: that is
 where Windows paths, WSL mounts, and work checkouts live. A box with no
 `local-*` package stowed still gets a complete shell.
+
+`zsh/.zshenv` is sourced by *every* zsh, including non-interactive ones, and
+holds only what a shell with no `.zshrc` still needs. Right now that is one
+thing: `_ZO_DOCTOR=0` when `$CLAUDECODE` is set. Claude Code runs its tool
+commands in a shell rebuilt from a snapshot that restores functions but not
+array state, so zoxide's `cd` exists while `chpwd_functions` is empty — the
+shape zoxide reads as a misplaced `zoxide init`, making it print its doctor
+warning before every command's output. The init is correctly placed; only the
+agent sees the false positive, and only the agent silences it.
 
 `<prefix> f` (tmux-sessionizer) reads its search roots from
 `~/.config/tmux-sessionizer/paths`, also from the `local-*` package:
