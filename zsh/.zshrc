@@ -29,6 +29,8 @@ alias lg='lazygit'
 alias cl='claude'
 alias oc='opencode'
 alias cx='codex'
+alias ccc='claude --continue'
+alias ccr='claude --resume'
 
 # ── FUZZY BRANCH SWITCHER ─────────────────────────────────────
 gch() {
