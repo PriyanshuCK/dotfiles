@@ -23,7 +23,10 @@ list_roots() {
             "~/"*) line="$HOME/${line#\~/}" ;;
         esac
         case "$line" in
-            */\*) find "${line%/\*}" -maxdepth 1 -mindepth 1 -type d 2>/dev/null ;;
+            # -not -name '.*' so a hidden dir that happens to sit beside the
+            # projects (.git, .claude, .venv) is never offered as one.
+            */\*) find "${line%/\*}" -maxdepth 1 -mindepth 1 -type d \
+                       -not -name '.*' 2>/dev/null ;;
             *) [ -d "$line" ] && echo "$line" ;;
         esac
     done
