@@ -1,0 +1,30 @@
+[core]
+	pager = command -v delta >/dev/null && delta || cat
+[interactive]
+	diffFilter = command -v delta >/dev/null && delta --color-only || cat
+[delta]
+	dark = true
+	syntax-theme = zed-onedark
+	plus-style = syntax "#2d3b2d"
+	minus-style = syntax "#3b2d2d"
+	plus-emph-style = syntax "#3d4460"
+	minus-emph-style = syntax "#3d4460"
+	file-style = "#dce0e5" bold
+	file-decoration-style = none
+	hunk-header-style = omit
+	commit-decoration-style = none
+	line-numbers = true
+	line-numbers-left-format = ""
+	line-numbers-right-format = "{np:>4}  "
+	line-numbers-zero-style = "#4e5a5f"
+	line-numbers-minus-style = "#e06c76"
+	line-numbers-plus-style = "#27a657"
+[color "decorate"]
+	HEAD = "#e5c07b bold"
+	branch = green
+	remoteBranch = "#636d83"
+	tag = magenta
+[color "diff"]
+	commit = "#bf956a"
+[log]
+	graphColors = "#636d83"
