@@ -17,15 +17,12 @@ path=(${path:#/mnt/c/*})
 
 # ── PROJECT NAVIGATION ────────────────────────────────────────
 alias cdg="cd /mnt/c/GWR/"
-alias gn='cd /mnt/c/GWR/gwr-brochure-website && nvim .'
-alias go='cd /mnt/c/GWR/gwr-brochure-website && opencode'
-alias gc='cd /mnt/c/GWR/gwr-brochure-website && claude'
+alias gn='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26 && nvim .'
+alias gc='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26 && claude'
 
 # ── GWR NPM COMMANDS ──────────────────────────────────────────
-alias rlb='cd /mnt/c/GWR/gwr-brochure-website/src/rendering && npm run lint && npm run build'
-alias gwr='cd /mnt/c/GWR/gwr-brochure-website/src/rendering && npm run start:connected_onpremise_ssl'
-alias urlb='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26/src/rendering && npm run lint && npm run build'
-alias ugwr='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26/src/rendering && npm run start:connected_onpremise_ssl'
+alias rlb='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26/src/rendering && npm run lint && npm run build'
+alias gwr='cd /mnt/c/GWR/gwr-brochure-website-upgrade-may26/src/rendering && npm run start:connected_onpremise_ssl'
 
 # ── WINDOWS BINARIES ──────────────────────────────────────────
 # These have no Linux build, so an alias is enough — unlike the toolchain
