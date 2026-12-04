@@ -81,6 +81,43 @@ alias lifeos='mosh lifeos -- tmux new -A -s lifeos'
 alias os=lifeos
 alias oss='ssh lifeos -t tmux new -A -s lifeos'
 
+# ── WSL BOX ───────────────────────────────────────────────────
+# Attach the one persistent tmux session on the Windows machine's WSL1
+# distro, so the Mac and the Alacritty sitting in front of that machine are
+# two clients onto the same session rather than two separate ones. Plain
+# ssh, no VPN: WSL1 shares the Windows network stack, so sshd there listens
+# on the host's own LAN address and there is nothing to tunnel through.
+# `-t` forces a TTY, which tmux requires when handed as a remote command.
+# The host itself — address, port, user, connection reuse — is defined in
+# ~/.ssh/config, which this repo does not carry.
+# The address is a DHCP lease with a 2h term, so it can change. When it does,
+# read the new one off the Windows box (`ipconfig`, or `ip -4 addr show wifi0`
+# from inside WSL) and pass just the last number: `win 123`. That rewrites
+# HostName in ~/.ssh/config, so every later bare `win` goes to the new address
+# and this is a once-per-change chore, not a per-connection one. A full
+# address works too. Only the last octet is swapped, so no subnet is baked in
+# here and the same function serves any network.
+win() {
+  emulate -L zsh
+  if [[ -n $1 ]]; then
+    local cfg=~/.ssh/config cur new
+    cur=$(ssh -G winbox 2>/dev/null | awk '/^hostname /{print $2}')
+    if [[ $1 == <-> ]]; then
+      [[ -n $cur ]] || { print -ru2 "win: no current HostName to derive from"; return 1 }
+      new=${cur%.*}.$1
+    else
+      new=$1
+    fi
+    awk -v ip="$new" '
+      /^[Hh]ost[ \t]+winbox[ \t]*$/         { inblk=1 }
+      inblk && /^[ \t]*[Hh]ost[Nn]ame[ \t]/ { sub(/[^ \t]+$/, ip); inblk=0 }
+      { print }
+    ' $cfg > $cfg.new && mv $cfg.new $cfg && chmod 600 $cfg || return 1
+    print -r -- "winbox -> $new (saved to ~/.ssh/config)"
+  fi
+  ssh -t winbox "tmux new -A -s main"
+}
+
 # ── MACHINE-LOCAL ─────────────────────────────────────────────
 # Sourced last so a machine can override anything above it. Absent on a box
 # with no local package stowed, which is fine — the shell above is complete.
