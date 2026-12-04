@@ -1,0 +1,5 @@
+--color=fg:-1,bg:-1,hl:blue,fg+:-1,bg+:#3e4451,hl+:blue,query:-1
+--color=prompt:yellow,pointer:yellow,marker:yellow
+--color=info:#636d83,spinner:#636d83,header:#636d83
+--color=border:#464b57,separator:#464b57,scrollbar:#464b57,gutter:-1
+--gutter=' '

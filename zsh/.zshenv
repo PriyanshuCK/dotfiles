@@ -13,3 +13,5 @@
 if [[ -n ${CLAUDECODE-} ]]; then
   export _ZO_DOCTOR=0
 fi
+
+export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
