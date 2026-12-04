@@ -26,7 +26,7 @@ defaults for months. Let stow generate them.
 | `nvim`              | all       | `~/.config/nvim`                                      |
 | `alacritty-mac`     | mac       | `~/.config/alacritty`                                 |
 | `local-mac`         | mac       | `~/.config/zsh`, `~/.config/tmux-sessionizer`         |
-| `local-wsl`         | WSL       | ...the same, plus `~/.config/nvim-local` and `~/.local/bin/{node,npm,npx,bun,dotnet}` |
+| `local-wsl`         | WSL       | ...the same, plus `~/.config/nvim-local` and `~/.local/bin/{node,npm,npx,nvm,bun,dotnet}` |
 | `alacritty`         | —         | not stowed; imported by `alacritty-mac`, see below    |
 
 The three machines are the Mac, the WSL box on the work laptop, and `lifeos`,
@@ -37,7 +37,7 @@ the supported case, not an oversight — but it does mean anything you put in a
 `local-*` package will never exist there.
 
 **Never `stow local-wsl` on a native box.** It links Windows shims over
-`node`, `npm`, `npx`, `bun` and `dotnet` in `~/.local/bin`, which is first on
+`node`, `npm`, `npx`, `nvm`, `bun` and `dotnet` in `~/.local/bin`, which is first on
 `PATH`, so every one of those commands would exec a `/mnt/c` path that isn't
 there. That split is the whole reason `bin` and `local-wsl` are separate
 packages.
@@ -133,7 +133,7 @@ ever fails, Alacritty still starts a usable terminal, just with default colors.
 
 ## Windows toolchain under WSL
 
-`node`, `npm`, `npx`, `bun`, and `dotnet` are **shims** in `~/.local/bin` from
+`node`, `npm`, `npx`, `nvm`, `bun`, and `dotnet` are **shims** in `~/.local/bin` from
 the `local-wsl` package, not aliases. An alias only exists at the command
 position of an interactive zsh, so npm scripts, git hooks, and separate
 processes like starship never saw one — which is why the prompt could never show
@@ -141,6 +141,13 @@ a node version.
 
 There is deliberately no WSL-native node and no WSL nvm. Node lives on the
 Windows side only, managed by nvm4w (`/mnt/c/nvm4w/nodejs` → `AppData/Local/nvm/<version>`).
+
+The `nvm` shim is that same nvm4w, run as `nvm.exe` across interop, so
+`nvm list`, `nvm install` and `nvm use` work from a WSL prompt. It finds its
+settings through `NVM_HOME` and `NVM_SYMLINK`, which the WSL session inherits
+from Windows. `nvm use` repoints the `C:\nvm4w\nodejs` junction, so the switch
+is global: every Windows terminal and every WSL shell moves to the new version
+together, and Windows may raise a UAC prompt to allow it.
 
 Known wart: Windows npm crashes with `EISDIR` when its stdout is a WSL *pipe*
 (`npm run lint | grep …`). Redirect to a file instead. Plain runs are fine.

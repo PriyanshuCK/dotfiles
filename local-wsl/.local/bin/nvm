@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /mnt/c/Users/priyanshu.sharma1/AppData/Local/nvm/nvm.exe "$@"

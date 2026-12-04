@@ -6,7 +6,7 @@
 # deliberate crossings.
 path=(${path:#/mnt/c/*})
 
-# Shims for the Windows toolchain (node, npm, npx, bun, dotnet) live in
+# Shims for the Windows toolchain (node, npm, npx, nvm, bun, dotnet) live in
 # ~/.local/bin from the local-wsl package. They are real executables, so npm
 # scripts, git hooks, and separate processes like starship can find them —
 # which aliases could never do.
