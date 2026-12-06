@@ -15,6 +15,13 @@ Links made by hand with `ln -s` are what caused `~/.config/starship.toml` to
 silently point at a path that no longer existed — starship ran on its built-in
 defaults for months. Let stow generate them.
 
+To check that a package is really linked, compare **inodes**, not symlinks:
+stow *folds* a directory whose every file belongs to one package, so
+`~/.config/fzf` is the symlink and `~/.config/fzf/fzfrc` — reached through it
+— is the repo's own file without being a symlink itself. A `test -L` on the
+file says "not a symlink" and is useless here. `ls -Li` on both paths, or
+`[ "$(stat -c %i a)" = "$(stat -c %i b)" ]`, is the real test.
+
 ## Packages
 
 | Package             | Machine   | Links to                                             |
@@ -54,8 +61,16 @@ where Windows paths, WSL mounts, and work checkouts live. A box with no
 `local-*` package stowed still gets a complete shell.
 
 `zsh/.zshenv` is sourced by *every* zsh, including non-interactive ones, and
-holds only what a shell with no `.zshrc` still needs. Right now that is two
-things. `FZF_DEFAULT_OPTS_FILE`, because tmux runs `<prefix> f` through a
+holds only what a shell with no `.zshrc` still needs. Right now that is four
+things. `PATH`, because it was in `.zshrc` and therefore existed only for
+interactive shells — so `command -v delta` failed in git hooks, scripts and
+anything an agent ran, and `core.pager` quietly resolved to `cat`. The
+Windows toolchain shims in `~/.local/bin` are executables rather than aliases
+precisely so non-interactive callers can find them, and this is what makes
+that true. `EDITOR`/`VISUAL`/`MANPAGER`, because the callers that need an
+editor most — `git commit` with no `-m`, `git rebase -i` — are not
+interactive either; both were unset, so all of them opened BSD `vi`.
+`FZF_DEFAULT_OPTS_FILE`, because tmux runs `<prefix> f` through a
 non-interactive zsh, so fzf colours set in `.zshrc` never reached the picker.
 And `_ZO_DOCTOR=0` when `$CLAUDECODE` is set. Claude Code runs its tool
 commands in a shell rebuilt from a snapshot that restores functions but not
