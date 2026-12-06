@@ -60,21 +60,33 @@ gcr() { cd "$(_gwr_root ${1-})/src/rendering" || return; }   # ...to src/renderi
 gn() { ( cd "$(_gwr_root ${1-})" && nvim . ); }
 gc() { ( cd "$(_gwr_root ${1-})" && claude ); }
 
-# npm wrapper. Windows npm dies with EISDIR when its stdout is a WSL *pipe*,
-# so `npm run lint | grep error` — the obvious thing to do with a lint run —
-# used to crash. stdout goes to a file and a background `tail -f` echoes it:
-# live output, no pipe on npm's stdout, and a log that outlives the
-# scrollback so you can `rg -i error` it instead of re-running the build.
+# npm wrapper. Nothing here touches npm's stdout, and that is the whole
+# point: Windows node under WSL1 cannot use a WSL pipe as its stdout —
+# `npm run lint | grep error`, the obvious thing to do with a lint run, dies
+# with `Error: open EISDIR` before npm starts — and redirecting it to a file
+# instead (either side of the mount, /tmp or /mnt/c) produced no output at
+# all. Only the pane's own terminal works. So output goes straight through,
+# exactly as the old aliases did.
+#
+# The log is tmux's job instead. pipe-pane copies what the *pane* prints, so
+# npm keeps the terminal and the capture costs it nothing. The log is raw
+# terminal output (escape sequences and CRs included), which is fine for
+# `rg -i error` and outlives the scrollback. Outside tmux there is simply no
+# log and the command runs bare.
 _gwr_npm() {
   emulate -L zsh
-  local root=$1 script=$2
+  local root=$1 script=$2 rc
   local log=${TMPDIR:-/tmp}/gwr-${script//[^a-zA-Z0-9]/_}.log
-  : > "$log"
-  tail -f "$log" & local tp=$!
-  ( cd "$root/src/rendering" && npm run "$script" > "$log" 2>&1 )
-  local rc=$?
-  sleep 0.3; kill $tp 2>/dev/null; wait $tp 2>/dev/null
-  print -ru2 "── exit $rc · log: $log"
+  if [[ -n $TMUX ]]; then
+    : > "$log"
+    tmux pipe-pane -o -t "$TMUX_PANE" "cat >> ${(q)log}"
+  fi
+  ( cd "$root/src/rendering" && npm run "$script" )
+  rc=$?
+  if [[ -n $TMUX ]]; then
+    tmux pipe-pane -t "$TMUX_PANE"
+    print -ru2 "── exit $rc · log: $log"
+  fi
   return $rc
 }
 
