@@ -44,6 +44,11 @@ if [[ -n ${CLAUDECODE-} ]]; then
   export _ZO_DOCTOR=0
 fi
 
+# lazygit on macOS reads ~/Library/Application Support/lazygit rather than
+# ~/.config/lazygit, so it has to be told. Here rather than in .zshrc because
+# `<prefix> g` reaches lazygit through a non-interactive zsh.
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
+
 # Read by fzf itself, so it applies to every fzf — including the ones started
 # by a non-interactive zsh, which is how tmux runs <prefix> f.
 export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"

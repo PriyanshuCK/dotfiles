@@ -29,7 +29,7 @@ file says "not a symlink" and is useless here. `ls -Li` on both paths, or
 | `zsh`               | all       | `~/.zshrc`, `~/.zshenv`                               |
 | `tmux`              | all       | `~/.tmux.conf`                                        |
 | `starship`          | all       | `~/.config/starship.toml`                             |
-| `bin`               | all       | `~/.local/bin/tmux-{sessionizer,git-branch}`          |
+| `bin`               | all       | `~/.local/bin/{lg,tmux-sessionizer,tmux-git-branch}`   |
 | `nvim`              | all       | `~/.config/nvim`                                      |
 | `lazygit`           | all       | `~/.config/lazygit`                                   |
 | `git`               | all       | `~/.config/git/config` (delta only; identity stays in `~/.gitconfig`) |
@@ -137,10 +137,16 @@ repainting every constant and warning in the editor along with it.
 
 lazygit hardcodes `yellow` for commit hashes, ahead/behind arrows, rebase
 states and half-staged files, and git's own log headings in its main panel are
-yellow too. Left alone, the accent would mean nothing there. `lg` (in
-`.zshrc`) remaps ANSI 3 to `#bf956a` for its own tmux pane only, via
-`pane-colours[3]`, and unsets it on exit; every other pane keeps the real
-yellow. `#bf956a` is the editor's `number` colour: hashes are numbers, and it
+yellow too. Left alone, the accent would mean nothing there. `lg`
+(`bin/.local/bin/lg`) remaps ANSI 3 to `#bf956a` for its own tmux pane only,
+via `pane-colours[3]`, and unsets it on exit; every other pane keeps the real
+yellow. It is an executable rather than a `.zshrc` function for the same
+reason the Windows toolchain shims are: `<prefix> g` runs it through tmux's
+`default-shell` non-interactively, which reads `.zshenv` but not `.zshrc`, so
+as a function it did not exist where it was needed and the popup exited
+instantly — a flash and nothing more. `LG_CONFIG_FILE` is exported from
+`.zshenv` for the same reason. The restore runs from a `trap ... EXIT HUP INT
+TERM`, so a lazygit that is killed rather than quit still puts the pane back. `#bf956a` is the editor's `number` colour: hashes are numbers, and it
 still reads as a warning. Started outside tmux, or as plain `lazygit`, it falls
 back to stock yellow and nothing breaks.
 

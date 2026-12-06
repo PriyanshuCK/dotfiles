@@ -133,20 +133,10 @@ alias ll="eza --long --git --icons=always --group-directories-first"
 alias la="eza --long --git --icons=always --all --group-directories-first"
 alias lt="eza --tree --level=3 --icons=always --git-ignore"
 
-export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
-lg() {
-  [ -n "$TMUX" ] || { lazygit "$@"; return; }
-  tmux set -p -t "$TMUX_PANE" 'pane-colours[3]' '#bf956a'
-  [ -x ~/.local/bin/tmux-lg-zoom ] && ~/.local/bin/tmux-lg-zoom on &!
-  # A trap, so a lazygit killed by a signal still restores the pane colour
-  # and the font instead of leaving that pane with yellow remapped.
-  {
-    lazygit "$@"
-  } always {
-    [ -x ~/.local/bin/tmux-lg-zoom ] && ~/.local/bin/tmux-lg-zoom off &!
-    tmux set -pu -t "$TMUX_PANE" 'pane-colours[3]'
-  }
-}
+# lg is a script in ~/.local/bin, not a function here: `<prefix> g` runs it
+# through a non-interactive zsh that never reads this file, so as a function
+# the popup just flashed and exited. LG_CONFIG_FILE moved to .zshenv for the
+# same reason.
 
 # Short forms for the coding agents. Shared, because the *short* name is true
 # everywhere even though what it resolves to is not: `claude` is a native

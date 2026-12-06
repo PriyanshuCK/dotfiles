@@ -1,0 +1,41 @@
+#!/bin/sh
+# lazygit, plus the per-pane yellow remap and (on WSL) the font zoom.
+#
+# A script rather than a zsh function, because the callers that need it are
+# not interactive. `<prefix> g` runs it through `zsh -c`, which sources
+# .zshenv but not .zshrc, so a function defined there was invisible and the
+# popup exited instantly — a flash and nothing else. Same lesson as PATH and
+# FZF_DEFAULT_OPTS_FILE: if a non-interactive caller needs it, .zshrc is the
+# wrong place for it. It also means nvim, a script or an agent can call `lg`.
+
+# lazygit on macOS reads ~/Library/Application Support/lazygit, not
+# ~/.config/lazygit, so it has to be told. Respect an existing value.
+: "${LG_CONFIG_FILE:=$HOME/.config/lazygit/config.yml}"
+export LG_CONFIG_FILE
+
+# Outside tmux there is no pane to recolour and no hooks to fire.
+[ -n "$TMUX" ] || exec lazygit "$@"
+
+zoom() {
+    [ -x "$HOME/.local/bin/tmux-lg-zoom" ] || return 0
+    "$HOME/.local/bin/tmux-lg-zoom" "$1"
+}
+
+restore() {
+    # Synchronous, unlike the start side: a backgrounded child here can be
+    # reaped before it runs, which would leave the pane's yellow remapped.
+    zoom off
+    tmux set -pu -t "$TMUX_PANE" 'pane-colours[3]' 2>/dev/null
+}
+# So a lazygit killed by a signal still puts the pane back.
+trap restore EXIT HUP INT TERM
+
+# lazygit hardcodes yellow for commit hashes, ahead/behind arrows, rebase
+# states and half-staged files, and git's own log headings in its main panel
+# are yellow too, so the accent would mean nothing there. #bf956a is the
+# editor's `number` colour: hashes are numbers, and it still reads as a
+# warning. This pane only; every other pane keeps the real yellow.
+tmux set -p -t "$TMUX_PANE" 'pane-colours[3]' '#bf956a' 2>/dev/null
+zoom on &
+
+lazygit "$@"
