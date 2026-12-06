@@ -28,3 +28,75 @@
 	commit = "#bf956a"
 [log]
 	graphColors = "#636d83"
+
+# ── Behaviour ─────────────────────────────────────────────────────────
+# Everything below is presentational or restrictive: it changes what git
+# prints, or makes it refuse rather than guess. Nothing here edits a file,
+# moves a ref, stashes, or pushes on its own. `rerere.autoUpdate`,
+# `rebase.autoStash`, `rebase.updateRefs`, `pull.rebase`,
+# `push.autoSetupRemote` and `core.fsmonitor` were all considered and left
+# out deliberately: the GWR repo is shared and an office laptop is the wrong
+# place for git to act unasked.
+# ~/.gitconfig is read after this file and wins; it must not set core.pager.
+[init]
+	defaultBranch = main
+[pull]
+	# git pull used to guess (merge). This makes it refuse whenever the
+	# remote has moved and there are local commits, so `--rebase` or
+	# `--no-ff` is a choice each time. On an active sprint branch that
+	# refusal will be frequent — the friction is the point.
+	ff = only
+[fetch]
+	# Prunes stale remote-tracking refs, not branches.
+	prune = true
+	pruneTags = true
+[merge]
+	# Conflict markers also show the common ancestor, so you can see what
+	# each side changed rather than only what they disagree about.
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+	# Moved code renders as a third colour instead of a delete plus an add,
+	# which is what turns a refactor diff from a wall of red and green into
+	# something readable. This is the half of the delta setup that was
+	# missing.
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+	mnemonicPrefix = true
+	renames = copies
+[rerere]
+	# Records how a conflict was resolved and replays it into the working
+	# tree next time the same one appears. Left *unstaged* on purpose:
+	# autoUpdate would mark it resolved for you, which on a shared branch is
+	# a resolution nobody reviewed.
+	enabled = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[column]
+	ui = auto
+[help]
+	# Asks before running the command it thinks you meant; never runs it.
+	autocorrect = prompt
+[commit]
+	# Puts the diff in the commit-message buffer.
+	verbose = true
+[status]
+	showUntrackedFiles = all
+[log]
+	date = human
+
+[alias]
+	s = status --short --branch
+	l = log --oneline --graph --decorate -20
+	last = show --stat
+	amend = commit --amend --no-edit
+	fixup = commit --fixup
+	unstage = restore --staged
+	# A plain `git branch` here is a column of near-identical
+	# Sprint-NN/Development/TICKET strings. This puts the subject and the age
+	# beside each, newest first.
+	brs = branch --sort=-committerdate --format=\"%(HEAD) %(color:yellow)%(refname:short)%(color:reset) %(contents:subject) %(color:dim)%(committerdate:relative)\"
+	wt = worktree
+	wtl = worktree list
