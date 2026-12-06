@@ -1,5 +1,9 @@
 # dotfiles
 
+**[CHEATSHEET.md](CHEATSHEET.md) is the keystroke reference** — what to press
+and what to type. This file is the reasoning: why each thing is built the way
+it is, and what broke the other ways.
+
 GNU stow layout: each top-level directory is a *package* whose contents mirror
 `$HOME`. `stow zsh` links `zsh/.zshrc` to `~/.zshrc`.
 
