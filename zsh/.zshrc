@@ -47,6 +47,12 @@ if [[ -n $_zcompdump(#qN.mh+24) ]]; then
 else
   compinit -C -d "$_zcompdump"
 fi
+# zsh sources a .zwc in preference to the text file it was compiled from, and
+# parsing 44KB of completion definitions is not free: worth ~35ms a shell on
+# the WSL box. Rebuilt in the background only when the dump is newer.
+if [[ ! -s $_zcompdump.zwc || $_zcompdump -nt $_zcompdump.zwc ]]; then
+  zcompile -R -- "$_zcompdump.zwc" "$_zcompdump" 2>/dev/null &!
+fi
 unset _zcompdump
 
 zstyle ':completion:*' menu select
@@ -61,11 +67,32 @@ zstyle ':completion:*' group-name ''
 zstyle ':completion:*:git-checkout:*' sort false
 
 # ── SHELL INIT ────────────────────────────────────────────────
-eval "$(starship init zsh)"
-eval "$(fzf --zsh)"
-# --cmd cd defines cd itself, which keeps `cd -`, bare `cd`, and completions
-# working. `alias cd=z` threw those away. `cdi` gives the interactive picker.
-eval "$(zoxide init zsh --cmd cd)"
+# starship, fzf and zoxide each print a block of zsh to be eval'd, and each
+# costs a subprocess: measured on the WSL box at 56ms, 54ms and 47ms, so
+# 157ms of every single shell, which on DrvFs dominated startup. The output
+# is static, so cache it and source the cache, regenerating only when one of
+# the binaries is newer than it — which is what a brew or pacman upgrade
+# makes true. Sourced after compinit, because fzf registers its completions
+# through compdef.
+_zinit_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/init.zsh"
+() {
+  local b stale=0
+  [[ -s $_zinit_cache ]] || stale=1
+  for b in starship fzf zoxide; do
+    [[ -n ${commands[$b]} && ${commands[$b]} -nt $_zinit_cache ]] && stale=1
+  done
+  (( stale )) || return
+  [[ -d ${_zinit_cache:h} ]] || mkdir -p ${_zinit_cache:h}
+  {
+    (( $+commands[starship] )) && starship init zsh
+    (( $+commands[fzf] ))      && fzf --zsh
+    # --cmd cd defines cd itself, which keeps `cd -`, bare `cd`, and
+    # completions working. `alias cd=z` threw those away; `cdi` is the picker.
+    (( $+commands[zoxide] ))   && zoxide init zsh --cmd cd
+  } > $_zinit_cache.$$ 2>/dev/null && mv -f $_zinit_cache.$$ $_zinit_cache
+  rm -f $_zinit_cache.$$
+}
+[[ -s $_zinit_cache ]] && source $_zinit_cache
 
 # ── AUTOSUGGESTIONS ───────────────────────────────────────────
 # Grey ghost text from history ahead of the cursor; right-arrow accepts it.
