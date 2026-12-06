@@ -7,7 +7,14 @@ add_newline = true
 # either ceiling, so one value serves all of them.
 command_timeout = 1000
 scan_timeout = 100
-format = "[$directory$git_branch$git_status]($style)$nodejs$character"
+# $hostname first: a local Mac shell, a mosh into lifeos and an ssh into
+# winbox used to render an identical prompt, which for a setup whose whole
+# palette strategy is "ANSI names so the remote session inherits the local
+# terminal's colours" meant the remote session looked exactly like the local
+# one. $cmd_duration last before the character, so a slow command says so.
+# Note that with an explicit format, a module configured but not listed here
+# never renders — that is what hid git_status's $ahead_behind until c825da5.
+format = "$hostname[$directory$git_branch$git_status]($style)$nodejs$cmd_duration$character"
 
 [character]
 error_symbol = "[✗](bold red)"
@@ -51,3 +58,17 @@ deleted    = ""
 format = "[$symbol$version]($style) "
 style  = "bright-black"
 symbol = " "
+
+[hostname]
+# Silent locally, named over ssh and mosh — so the prompt only speaks up when
+# you are somewhere other than where you are sitting.
+ssh_only = true
+format = "[$hostname]($style) "
+style = "bold bright-black"
+
+[cmd_duration]
+# Only speaks up when it was actually slow. A DrvFs build that took 90s now
+# says so without you having had to remember to time it.
+min_time = 2000
+format = "[$duration]($style) "
+style = "bright-black"
