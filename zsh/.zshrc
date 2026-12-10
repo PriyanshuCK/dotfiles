@@ -288,7 +288,7 @@ _win_alive() { nc -z -G 3 -w 3 "$(_win_opt hostname)" "$(_win_opt port)" 2>/dev/
 _win_find() {
   emulate -L zsh
   local want subnet port i
-  want=$(ssh-keygen -F winbox -l 2>/dev/null | awk '/ED25519/{print $3; exit}')
+  want=$(ssh-keygen -F winbox -l 2>/dev/null | awk '/ED25519/{print $2; exit}')
   [[ -n $want ]] || { print -ru2 "win: no trusted winbox host key to match against"; return 1 }
   port=$(_win_opt port)
   subnet=$(ipconfig getifaddr en0 2>/dev/null) || return 1
